@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HOLY'S — 데모 쇼핑몰</title>
+<style>
+  :root{
+    --navy:#1e2a5e; --sky:#bfe3f2; --sky2:#eaf6fb; --cream:#fdf6e3;
+    --sun:#ffcf3f; --green:#3aa856; --coral:#ff7a8a; --papaya:#ff9a3c;
+    --ink:#2c2c2c; --mut:#8a90a0; --line:#e9edf1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);background:#f0f4f7;line-height:1.6;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+  .app{max-width:460px;margin:0 auto;background:#fff;min-height:100vh;position:relative;padding-bottom:80px}
+  img{display:block;width:100%}
+  .demo-flag{background:#111;color:#ffd24a;text-align:center;font-size:11px;font-weight:700;padding:5px;letter-spacing:.03em}
+
+  /* 상단 네비 */
+  .nav{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
+  .nav .top{display:flex;align-items:center;justify-content:space-between;padding:13px 18px}
+  .nav .logo{font-size:22px;font-weight:900;color:var(--navy);letter-spacing:-.5px;cursor:pointer}
+  .nav .cart{font-size:19px;cursor:pointer;position:relative}
+  .nav .menu{display:flex;gap:4px;padding:0 10px 2px;overflow-x:auto}
+  .nav .menu button{flex:0 0 auto;background:none;border:none;font-family:inherit;font-size:14.5px;font-weight:700;color:var(--mut);padding:10px 12px;cursor:pointer;border-bottom:2.5px solid transparent}
+  .nav .menu button.on{color:var(--navy);border-bottom-color:var(--navy)}
+
+  .screen{display:none}
+  .screen.on{display:block}
+
+  h2{font-size:20px;font-weight:900;color:var(--navy);letter-spacing:-.3px}
+  .sec{padding:26px 18px}
+  .sec-t{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+  .sec-t .more{font-size:13px;color:var(--mut);cursor:pointer;font-weight:600}
+
+  /* 홈 히어로 */
+  .hero{position:relative}
+  .hero .cap{padding:24px 20px 26px;text-align:center;background:linear-gradient(180deg,var(--sky),#dff2fb)}
+  .hero .brand{font-size:13px;letter-spacing:5px;color:var(--navy);font-weight:800}
+  .hero h1{font-size:26px;font-weight:900;color:var(--navy);margin:10px 0 6px;line-height:1.3;letter-spacing:-.5px}
+  .hero h1 .pp{color:var(--papaya)}
+  .hero .sub{font-size:14.5px;color:#3c6e8f;font-weight:600}
+  .hero .cta{display:inline-block;margin-top:16px;background:var(--navy);color:#fff;font-weight:800;font-size:15px;border-radius:30px;padding:13px 32px;cursor:pointer}
+
+  /* 카테고리 칩 */
+  .cats{display:flex;gap:10px;overflow-x:auto;padding:4px 0}
+  .cats .cat{flex:0 0 auto;text-align:center;cursor:pointer}
+  .cats .cat .ic{width:60px;height:60px;border-radius:50%;background:var(--sky2);display:grid;place-items:center;font-size:28px;border:1px solid #dcecf4}
+  .cats .cat .nm{font-size:12px;font-weight:700;color:var(--navy);margin-top:6px}
+
+  /* 상품 그리드 */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .pcard{border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;background:#fff}
+  .pcard .thumb{aspect-ratio:1;background:linear-gradient(135deg,var(--sky2),#dff2fb);display:grid;place-items:center;font-size:52px;position:relative}
+  .pcard .tag{position:absolute;top:8px;left:8px;background:var(--coral);color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:2px 7px}
+  .pcard .tag.new{background:var(--green)}
+  .pcard .tag.star{background:var(--papaya)}
+  .pcard .body{padding:12px 12px 14px}
+  .pcard .nm{font-size:15px;font-weight:800;color:var(--navy)}
+  .pcard .en{font-size:11px;color:var(--mut);margin-top:1px}
+  .pcard .pr{font-size:15px;font-weight:900;color:var(--ink);margin-top:8px}
+  .pcard .pr small{font-size:11px;color:var(--mut);font-weight:600}
+
+  /* 홈 배너 */
+  .banner{margin-top:8px;border-radius:16px;background:linear-gradient(120deg,var(--navy),#33488a);color:#fff;padding:22px;cursor:pointer}
+  .banner .b1{font-size:13px;color:var(--sun);font-weight:800}
+  .banner .b2{font-size:18px;font-weight:900;margin-top:5px;line-height:1.35}
+  .banner .b3{font-size:12.5px;color:#c9d3ee;margin-top:6px}
+
+  /* 리뷰 */
+  .rvph{border:1px dashed #d6dde6;border-radius:12px;padding:18px;text-align:center;color:var(--mut);font-size:13px;background:#fafbfc}
+
+  /* 상품상세 */
+  .pd-hero{aspect-ratio:1;background:linear-gradient(135deg,var(--sky2),#dff2fb);display:grid;place-items:center;font-size:100px}
+  .pd{padding:22px 18px}
+  .pd .cat-lbl{font-size:12px;color:var(--papaya);font-weight:800}
+  .pd .name{font-size:22px;font-weight:900;color:var(--navy);margin-top:4px}
+  .pd .stars{color:var(--sun);font-size:14px;margin-top:5px}
+  .pd .stars span{color:var(--mut);font-size:12px;margin-left:4px}
+  .price{display:flex;align-items:baseline;gap:8px;margin-top:12px}
+  .price .now{font-size:25px;font-weight:900;color:var(--navy)}
+  .price .was{font-size:15px;color:var(--mut);text-decoration:line-through}
+  .price .ex{font-size:11px;color:var(--mut);font-weight:700}
+  label.lbl{display:block;font-size:13px;font-weight:800;color:var(--navy);margin:18px 0 7px}
+  select,.qtyrow{border:1.5px solid var(--line);border-radius:12px;font-family:inherit}
+  select{width:100%;padding:13px 14px;font-size:15px;color:var(--ink);background:#fff}
+  .qtyrow{display:flex;align-items:center;width:130px;overflow:hidden}
+  .qtyrow button{border:none;background:#f4f6f8;width:42px;height:44px;font-size:20px;color:var(--navy);font-weight:800;cursor:pointer}
+  .qtyrow .n{flex:1;text-align:center;font-size:16px;font-weight:800}
+  .plans{display:flex;flex-direction:column;gap:10px}
+  .plan{border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;display:flex;align-items:center;gap:11px;cursor:pointer}
+  .plan.sel{border-color:var(--green);background:#f2fbf5}
+  .plan .radio{width:19px;height:19px;border-radius:50%;border:2px solid #cfd6df;flex:0 0 auto;position:relative}
+  .plan.sel .radio{border-color:var(--green)}
+  .plan.sel .radio::after{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--green)}
+  .plan .pt{font-size:14.5px;font-weight:800;color:var(--navy)}
+  .plan .pd2{font-size:12px;color:var(--mut)}
+  .plan .save{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--green);background:#e4f6ea;border-radius:6px;padding:3px 8px}
+  .addbtn{width:100%;margin-top:18px;background:#fff;color:var(--navy);border:2px solid var(--navy);border-radius:14px;padding:15px;font-size:16px;font-weight:900;cursor:pointer}
+  .pd-info{margin-top:26px;border-top:1px solid var(--line);padding-top:20px}
+  .pd-info h3{font-size:15px;font-weight:800;color:var(--navy);margin-bottom:8px}
+  .pd-info p{font-size:13.5px;color:#555}
+
+  /* 세트 */
+  .setcard{border:2px solid var(--sun);border-radius:16px;padding:18px;display:flex;align-items:center;gap:14px;background:#fffdf5;margin-bottom:12px;cursor:pointer}
+  .setcard .e{font-size:34px}
+  .setcard .st{font-size:16px;font-weight:900;color:var(--navy)}
+  .setcard .sd{font-size:12.5px;color:var(--mut);margin-top:2px}
+  .setcard .sv{margin-left:auto;text-align:right}
+  .setcard .sv .pr{font-size:15px;font-weight:900;color:var(--navy)}
+  .setcard .sv .bd{font-size:11px;font-weight:800;color:#fff;background:var(--green);border-radius:6px;padding:2px 7px;margin-top:3px;display:inline-block}
+
+  /* 브랜드 */
+  .brand-hero{padding:30px 20px;text-align:center;background:var(--cream)}
+  .brand-hero .em{font-size:44px}
+  .brand-hero h2{margin-top:8px}
+  .brand-hero p{font-size:14px;color:#6a6250;margin-top:10px;max-width:360px;margin-left:auto;margin-right:auto}
+  .steps{display:flex;gap:10px;margin-top:20px}
+  .step{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 8px;text-align:center}
+  .step .n{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;display:grid;place-items:center;margin:0 auto 8px;font-size:13px}
+  .step .t{font-size:12.5px;font-weight:800;color:var(--navy)}
+  .step .d{font-size:11px;color:var(--mut);margin-top:2px}
+  .farmtag{display:inline-block;background:#fff;border:1.5px dashed var(--green);color:var(--green);font-weight:800;font-size:12.5px;border-radius:20px;padding:6px 14px;margin-top:16px}
+
+  /* 푸터 */
+  .ft{background:var(--navy);color:#aeb8d8;text-align:center;padding:24px;font-size:12px}
+  .ft .fl{font-size:19px;font-weight:900;color:#fff;margin-bottom:8px}
+
+  /* sticky CTA */
+  .sticky{position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:460px;margin:0 auto;background:#fff;border-top:1px solid var(--line);padding:12px 16px;display:none;gap:12px;align-items:center;box-shadow:0 -6px 20px rgba(0,0,0,.06)}
+  .sticky .pinfo .p{font-size:17px;font-weight:900;color:var(--navy);line-height:1.1}
+  .sticky .pinfo .s{font-size:11px;color:var(--mut)}
+  .sticky button{flex:1;background:var(--navy);color:#fff;border:none;border-radius:12px;padding:15px;font-size:16px;font-weight:900;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="demo-flag">⚠️ 데모 시안 — 실제 판매 사이트 아님 (구조·느낌 미리보기용)</div>
+
+  <!-- 상단 네비 -->
+  <div class="nav">
+    <div class="top">
+      <div class="logo" onclick="go('home')">HOLY'S</div>
+      <div class="cart" onclick="alert('데모입니다 — 장바구니는 정식 오픈 시 연결됩니다.')">🛒</div>
+    </div>
+    <div class="menu">
+      <button id="m-home" class="on" onclick="go('home')">홈</button>
+      <button id="m-shop" onclick="go('shop')">전체상품</button>
+      <button id="m-sets" onclick="go('sets')">세트·선물</button>
+      <button id="m-brand" onclick="go('brand')">브랜드</button>
+    </div>
+  </div>
+
+  <!-- ===== 홈 ===== -->
+  <div class="screen on" id="scr-home">
+    <div class="hero">
+      <img src="img/p6.jpg" alt="HOLY'S 동결건조 과일 간식">
+      <div class="cap">
+        <div class="brand">HOLY'S</div>
+        <h1>태국산 과일 <span class="pp">100%</span>,<br>재료는 딱 하나.</h1>
+        <div class="sub">저온 동결건조 · 무첨가 · 강아지 간식</div>
+        <div class="cta" onclick="go('shop')">전체 상품 보기</div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="cats">
+        <div class="cat" onclick="openProduct('strawberry')"><div class="ic">🍓</div><div class="nm">딸기</div></div>
+        <div class="cat" onclick="openProduct('pineapple')"><div class="ic">🍍</div><div class="nm">파인애플</div></div>
+        <div class="cat" onclick="openProduct('papaya')"><div class="ic">🥭</div><div class="nm">파파야</div></div>
+        <div class="cat" onclick="openProduct('banana')"><div class="ic">🍌</div><div class="nm">바나나</div></div>
+        <div class="cat" onclick="openProduct('sweetpotato')"><div class="ic">🍠</div><div class="nm">고구마</div></div>
+        <div class="cat" onclick="go('sets')"><div class="ic">🎁</div><div class="nm">세트</div></div>
+      </div>
+    </div>
+
+    <div class="sec" style="padding-top:0">
+      <div class="sec-t"><h2>베스트 셀러</h2><span class="more" onclick="go('shop')">전체 →</span></div>
+      <div class="grid" id="homeGrid"></div>
+    </div>
+
+    <div class="sec" style="padding-top:0">
+      <div class="banner" onclick="go('brand')">
+        <div class="b1">BRAND STORY</div>
+        <div class="b2">굽지 않았습니다.<br>얼렸습니다.</div>
+        <div class="b3">태국 농가가 화학 없이 기른 과일, 그대로 →</div>
+      </div>
+    </div>
+
+    <div class="sec" style="padding-top:0">
+      <div class="sec-t"><h2>고객 후기</h2></div>
+      <div class="rvph">⭐ 실제 구매 후기가 이 자리에 표시됩니다<br>(정식 오픈 후 · 사진 후기 우선)</div>
+    </div>
+  </div>
+
+  <!-- ===== 전체상품 ===== -->
+  <div class="screen" id="scr-shop">
+    <div class="sec">
+      <div class="sec-t"><h2>전체 상품</h2><span class="more">5종 · 동결건조 과일</span></div>
+      <div class="grid" id="shopGrid"></div>
+    </div>
+  </div>
+
+  <!-- ===== 상품상세 ===== -->
+  <div class="screen" id="scr-product">
+    <div class="pd-hero" id="pdEmoji">🥭</div>
+    <div class="pd">
+      <div class="cat-lbl" id="pdCat">동결건조 과일</div>
+      <div class="name" id="pdName">파파야</div>
+      <div class="stars">★★★★★ <span>(후기는 출시 후 표시)</span></div>
+      <div class="price">
+        <span class="now" id="pNow">₩10,900</span>
+        <span class="was" id="pWas">₩12,900</span>
+        <span class="ex">※ 예시가 (실제가는 도매가 확정 후)</span>
+      </div>
+
+      <label class="lbl">용량 선택</label>
+      <select id="size" onchange="sync()">
+        <option value="5000">10g · ₩5,000</option>
+        <option value="10900" selected>25g · ₩10,900</option>
+        <option value="14000">40g · ₩14,000</option>
+      </select>
+
+      <label class="lbl">수량</label>
+      <div class="qtyrow">
+        <button onclick="qty(-1)">−</button>
+        <div class="n" id="qn">1</div>
+        <button onclick="qty(1)">+</button>
+      </div>
+
+      <label class="lbl">구매 방식</label>
+      <div class="plans">
+        <div class="plan sel" id="p-sub" onclick="pick('sub')">
+          <div class="radio"></div>
+          <div><div class="pt">정기배송</div><div class="pd2">2주·4주 간격, 언제든 해지</div></div>
+          <div class="save">20% 할인</div>
+        </div>
+        <div class="plan" id="p-once" onclick="pick('once')">
+          <div class="radio"></div>
+          <div><div class="pt">한 번만 구매</div><div class="pd2">1회 결제</div></div>
+        </div>
+      </div>
+
+      <button class="addbtn" onclick="alert('데모입니다 — 장바구니는 정식 오픈 시 연결됩니다.')">🛒 장바구니 담기</button>
+
+      <div class="pd-info">
+        <h3>이 간식은요</h3>
+        <p id="pdDesc">천연 소화효소 파파인을 품은 파파야. 저온 동결건조로 영양·향을 그대로 담았어요. 방부제·색소·향료 무첨가.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 세트 ===== -->
+  <div class="screen" id="scr-sets">
+    <div class="sec">
+      <div class="sec-t"><h2>세트 · 선물</h2><span class="more">묶으면 더 저렴</span></div>
+      <div class="setcard" onclick="alert('데모 — 세트 상세는 정식 오픈 시')">
+        <div class="e">🎁</div>
+        <div><div class="st">미니 5종 맛보기 세트</div><div class="sd">10g × 5종 · 우리 아이 최애 찾기</div></div>
+        <div class="sv"><div class="pr">₩21,000</div><div class="bd">15% 절약</div></div>
+      </div>
+      <div class="setcard" onclick="alert('데모 — 세트 상세는 정식 오픈 시')">
+        <div class="e">🍓</div>
+        <div><div class="st">인기 과일 3종 세트</div><div class="sd">딸기·바나나·고구마 40g</div></div>
+        <div class="sv"><div class="pr">₩36,000</div><div class="bd">12% 절약</div></div>
+      </div>
+      <div class="setcard" onclick="alert('데모 — 세트 상세는 정식 오픈 시')">
+        <div class="e">🎀</div>
+        <div><div class="st">선물 패키지</div><div class="sd">5종 40g + 전용 박스·카드</div></div>
+        <div class="sv"><div class="pr">₩58,000</div><div class="bd">선물포장</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 브랜드 ===== -->
+  <div class="screen" id="scr-brand">
+    <div class="brand-hero">
+      <div class="em">🌱</div>
+      <h2>태국의 햇살을<br>그대로 얼렸어요</h2>
+      <p>HOLY'S는 태국 현지 농가가 화학비료 없이 기른 과일을 씁니다. 아무것도 더하지 않고, 오직 얼려서 담았어요.</p>
+      <div class="farmtag">🌾 Nurtured by Thai farmers</div>
+    </div>
+    <div class="sec">
+      <div class="sec-t"><h2>굽지 않고, 얼렸습니다</h2></div>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><div class="t">급속 냉동</div><div class="d">신선한 원물 그대로</div></div>
+        <div class="step"><div class="n">2</div><div class="t">수분만 승화</div><div class="d">열 없이 얼음만</div></div>
+        <div class="step"><div class="n">3</div><div class="t">바삭한 원물</div><div class="d">영양·향 그대로</div></div>
+      </div>
+    </div>
+    <div class="sec" style="padding-top:0">
+      <div class="banner" onclick="go('shop')" style="background:linear-gradient(120deg,var(--papaya),#ffb066)">
+        <div class="b1" style="color:#fff">SHOP</div>
+        <div class="b2">우리 아이 간식 보러가기</div>
+        <div class="b3" style="color:#fff8ee">동결건조 과일 5종 →</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 푸터 -->
+  <div class="ft">
+    <div class="fl">HOLY'S</div>
+    태국 프리미엄 펫푸드 · holys-korea<br>
+    <span style="opacity:.6;font-size:11px">카드 · 계좌이체 · 간편결제</span>
+  </div>
+
+  <!-- sticky CTA (상세에서만) -->
+  <div class="sticky" id="sticky">
+    <div class="pinfo"><div class="p" id="stprice">₩8,720</div><div class="s" id="stmode">정기배송 20%</div></div>
+    <button onclick="alert('데모입니다 — 정식 오픈 시 결제로 연결됩니다.')">구매하기</button>
+  </div>
+
+</div>
+
+<script>
+  // 상품 데이터 (예시가는 재조사 시장가 기준)
+  var PRODUCTS = {
+    strawberry:  {emoji:'🍓', name:'딸기',    en:'Strawberry',  cat:'동결건조 과일', tag:'best', desc:'비타민C와 항산화가 풍부한 새콤달콤 딸기. 저온 동결건조로 향이 살아있어요.'},
+    pineapple:   {emoji:'🍍', name:'파인애플', en:'Pineapple',   cat:'동결건조 과일', tag:'',     desc:'소화효소 브로멜린이 든 파인애플. 상큼한 향으로 입맛을 살려줘요.'},
+    papaya:      {emoji:'🥭', name:'파파야',   en:'Papaya',      cat:'동결건조 과일', tag:'star', desc:'천연 소화효소 파파인을 품은 파파야. 저온 동결건조로 영양·향 그대로. 무첨가.'},
+    banana:      {emoji:'🍌', name:'바나나',   en:'Banana',      cat:'동결건조 과일', tag:'best', desc:'칼륨과 에너지가 풍부한 바나나. 부드러운 단맛으로 호불호 없어요.'},
+    sweetpotato: {emoji:'🍠', name:'고구마',   en:'Sweet Potato',cat:'동결건조 과일', tag:'',     desc:'식이섬유·베타카로틴이 풍부한 고구마. 장 건강·면역까지 챙겨요.'}
+  };
+  var ORDER = ['papaya','strawberry','banana','pineapple','sweetpotato'];
+  var PRICE_FROM = '10,900';
+
+  function cardHTML(key){
+    var p = PRODUCTS[key];
+    var tag = p.tag==='star' ? '<span class="tag star">★ 파파인</span>'
+            : p.tag==='best' ? '<span class="tag">BEST</span>' : '';
+    return '<div class="pcard" onclick="openProduct(\''+key+'\')">'
+      + '<div class="thumb">'+tag+p.emoji+'</div>'
+      + '<div class="body"><div class="nm">'+p.name+'</div><div class="en">'+p.en+'</div>'
+      + '<div class="pr">'+PRICE_FROM+'원~ <small>/ 25g</small></div></div></div>';
+  }
+  function fillGrids(){
+    document.getElementById('shopGrid').innerHTML = ORDER.map(cardHTML).join('');
+    document.getElementById('homeGrid').innerHTML = ORDER.slice(0,4).map(cardHTML).join('');
+  }
+
+  function go(screen){
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('on'); });
+    document.getElementById('scr-'+screen).classList.add('on');
+    document.querySelectorAll('.nav .menu button').forEach(function(b){ b.classList.remove('on'); });
+    var mb = document.getElementById('m-'+screen); if(mb) mb.classList.add('on');
+    document.getElementById('sticky').style.display = (screen==='product') ? 'flex' : 'none';
+    window.scrollTo(0,0);
+  }
+
+  function openProduct(key){
+    var p = PRODUCTS[key];
+    document.getElementById('pdEmoji').textContent = p.emoji;
+    document.getElementById('pdCat').textContent = p.cat;
+    document.getElementById('pdName').textContent = p.name;
+    document.getElementById('pdDesc').textContent = p.desc;
+    document.getElementById('size').value = '10900';
+    q = 1; document.getElementById('qn').textContent = 1;
+    pick('sub');
+    go('product');
+    // 상세는 네비 active 없음(하위 화면)
+    document.querySelectorAll('.nav .menu button').forEach(function(b){ b.classList.remove('on'); });
+  }
+
+  // 상세 구매 로직
+  var q=1, mode='sub';
+  function qty(d){ q=Math.max(1,q+d); document.getElementById('qn').textContent=q; sync(); }
+  function pick(m){
+    mode=m;
+    document.getElementById('p-sub').classList.toggle('sel', m==='sub');
+    document.getElementById('p-once').classList.toggle('sel', m==='once');
+    sync();
+  }
+  function won(n){ return '₩'+Math.round(n).toLocaleString(); }
+  function sync(){
+    var base = +document.getElementById('size').value;
+    document.getElementById('pNow').textContent = won(base);
+    document.getElementById('pWas').textContent = won(Math.round(base*1.18));
+    var unit = mode==='sub' ? Math.round(base*0.8) : base;
+    document.getElementById('stprice').textContent = won(unit*q);
+    document.getElementById('stmode').textContent = (mode==='sub'?'정기배송 20%':'한 번만 구매');
+  }
+
+  fillGrids(); sync();
+</script>
+<script src="nav.js"></script>
+</body>
+</html>
